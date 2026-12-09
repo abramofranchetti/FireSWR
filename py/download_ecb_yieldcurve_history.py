@@ -1,6 +1,7 @@
 import argparse
 import json
 import re
+import time
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from pathlib import Path
@@ -9,9 +10,29 @@ import requests
 
 
 URL = "https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_A+G_N_C.SV_C_YM.?lastNObservations=1"
+DOWNLOAD_ATTEMPTS = 4
+DOWNLOAD_TIMEOUT = 60
 NS_MESSAGE = "{http://www.sdmx.org/resources/sdmxml/schemas/v2_1/message}"
 NS_GENERIC = "{http://www.sdmx.org/resources/sdmxml/schemas/v2_1/data/generic}"
 MATURITY_RE = re.compile(r"^(SR|IF|PY|PYS_NR)_(?:(\d+)Y)?(?:(\d+)M)?$")
+
+
+def download_xml():
+    for attempt in range(1, DOWNLOAD_ATTEMPTS + 1):
+        try:
+            response = requests.get(URL, timeout=DOWNLOAD_TIMEOUT)
+            response.raise_for_status()
+            return response.content
+        except (requests.exceptions.Timeout, requests.exceptions.ConnectionError) as error:
+            if attempt == DOWNLOAD_ATTEMPTS:
+                raise
+            delay = min(5 * 2 ** (attempt - 1), 30)
+            print(
+                f"Download BCE fallito ({error}); nuovo tentativo tra {delay}s "
+                f"({attempt}/{DOWNLOAD_ATTEMPTS})",
+                flush=True,
+            )
+            time.sleep(delay)
 
 
 def parse_xml(xml_bytes):
@@ -71,9 +92,7 @@ def main():
     if args.input:
         xml_bytes = args.input.read_bytes()
     else:
-        response = requests.get(URL, timeout=60)
-        response.raise_for_status()
-        xml_bytes = response.content
+        xml_bytes = download_xml()
     parsed, data_date = parse_xml(xml_bytes)
     snapshot_path = history_dir / f"{data_date}.xml"
     snapshot_path.write_bytes(xml_bytes)
