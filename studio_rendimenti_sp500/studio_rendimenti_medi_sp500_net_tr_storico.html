@@ -12,6 +12,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
     <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="./grafico_rendimenti_drawdown.js"></script>
     <script
         src="https://cdn.jsdelivr.net/npm/chartjs-chart-financial@0.2.1/dist/chartjs-chart-financial.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@1.0.2"></script>
@@ -34,6 +35,10 @@
 
         <h3 class="mt-4">S&P 500 – Net Total Return (Reinvestimento dei dividendi tassati)</h3>
         <canvas id="chartTR"></canvas>
+
+        <h3 class="mt-5">Rendimenti annuali e drawdown intra-annuali dell'indice price</h3>
+        <p>Le barre mostrano il rendimento price tra dicembre dell'anno precedente e dicembre dell'anno indicato; i quadrati mostrano il massimo calo dal picco al minimo osservato nei dati mensili di ciascun anno. Il grafico non include i dividendi.</p>
+        <canvas id="chartAnnualPriceReturnsDrawdowns"></canvas>
 
         <div class="mt-4 p-3 bg-light border rounded">
             <p>
@@ -382,6 +387,10 @@
         async function main() {
             const spText = await fetch('./sp500_shiller_price_dividends.csv').then(r => r.text());
             const spParsed = parseSP500CSV(spText);
+            buildAnnualPriceReturnsDrawdownsChart(
+                document.getElementById('chartAnnualPriceReturnsDrawdowns'),
+                spParsed
+            );
             const spTR = buildNetTotalReturnIndex(spParsed);
             const holdingStats = computeHoldingStats(spTR, 41);
             buildHoldingBoxPlot(document.getElementById('chartAnn'), holdingStats, 'ann', 'Rendimento annualizzato');
