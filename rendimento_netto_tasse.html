@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Calcola il rendimento netto dopo le tasse o il rendimento lordo necessario per raggiungere un obiettivo netto.">
+    <title>Rendimento netto dopo le tasse</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --ink: #17212b;
+            --muted: #627181;
+            --line: #e2e8ee;
+            --blue: #1769aa;
+            --blue-soft: #eef6fc;
+            --green: #157347;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 28px 16px;
+            background: #f4f7fa;
+            color: var(--ink);
+            font-family: "Segoe UI", Arial, sans-serif;
+            line-height: 1.55;
+        }
+
+        .page-shell {
+            max-width: 860px;
+            margin: 0 auto;
+        }
+
+        .calculator {
+            padding: clamp(22px, 5vw, 46px);
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            box-shadow: 0 12px 36px rgba(27, 48, 69, 0.07);
+        }
+
+        .home-link {
+            display: inline-block;
+            margin-bottom: 28px;
+            color: var(--blue);
+            font-size: 0.95rem;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .home-link:hover {
+            text-decoration: underline;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(1.8rem, 5vw, 2.45rem);
+            letter-spacing: -0.04em;
+            line-height: 1.15;
+        }
+
+        .intro {
+            max-width: 650px;
+            margin: 12px 0 30px;
+            color: var(--muted);
+        }
+
+        .fields {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .field label {
+            display: block;
+            margin-bottom: 7px;
+            font-size: 0.88rem;
+            font-weight: 650;
+        }
+
+        .field input,
+        .field select {
+            width: 100%;
+            min-height: 48px;
+            padding: 10px 12px;
+            border: 1px solid #cbd5df;
+            border-radius: 10px;
+            background: #fff;
+            color: var(--ink);
+            font: inherit;
+        }
+
+        .field input:focus,
+        .field select:focus {
+            border-color: var(--blue);
+            outline: 3px solid rgba(23, 105, 170, 0.14);
+        }
+
+        .result {
+            margin-top: 26px;
+            padding: 23px;
+            border-radius: 15px;
+            background: var(--blue-soft);
+        }
+
+        .result h2 {
+            margin: 0 0 6px;
+            color: var(--blue);
+            font-size: clamp(1.25rem, 4vw, 1.8rem);
+            line-height: 1.3;
+        }
+
+        .result-summary {
+            margin: 0;
+            color: #435465;
+        }
+
+        .figures {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .figure {
+            padding: 15px;
+            background: #fff;
+            border: 1px solid rgba(23, 105, 170, 0.12);
+            border-radius: 12px;
+        }
+
+        .figure-label {
+            display: block;
+            margin-bottom: 5px;
+            color: var(--muted);
+            font-size: 0.82rem;
+        }
+
+        .figure-value {
+            font-size: 1.15rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .formula {
+            margin: 20px 0 0;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .concept {
+            margin: 20px 0 0;
+            padding: 17px 19px;
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+        }
+
+        .concept strong {
+            color: var(--green);
+        }
+
+        .concept p {
+            margin: 0;
+        }
+
+        .disclaimer-note {
+            margin: 20px 0 0;
+            padding: 15px 18px;
+            border-left: 3px solid #d5a12a;
+            background: #fff9eb;
+            color: #665832;
+            font-size: 0.88rem;
+        }
+
+        .disclaimer-note p {
+            margin: 0;
+        }
+
+        #disclaimer-container {
+            margin-top: 24px;
+        }
+
+        .load-error {
+            color: #a12622;
+        }
+
+        @media (max-width: 650px) {
+            body {
+                padding: 14px 10px;
+            }
+
+            .fields,
+            .figures {
+                grid-template-columns: 1fr;
+            }
+
+            .calculator {
+                border-radius: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="page-shell">
+        <section class="calculator" aria-labelledby="page-title">
+            <a class="home-link" href="/FireSWR/">← Home</a>
+            <h1 id="page-title">Quanto rendimento resta dopo le tasse?</h1>
+            <p class="intro">
+                Un rendimento lordo del 10% non diventa un 10% netto: una parte del guadagno realizzato va in imposte.
+                Calcola il netto che resta oppure il lordo necessario per raggiungere il tuo obiettivo.
+            </p>
+
+            <div class="fields">
+                <div class="field">
+                    <label for="calculation">Calcolo</label>
+                    <select id="calculation">
+                        <option value="net">Dal rendimento lordo al netto</option>
+                        <option value="gross">Dal rendimento netto al lordo necessario</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="capital">Capitale iniziale (€)</label>
+                    <input id="capital" type="number" min="0.01" step="any" value="100" inputmode="decimal">
+                </div>
+                <div class="field">
+                    <label id="return-label" for="return-rate">Rendimento lordo (%)</label>
+                    <input id="return-rate" type="number" min="0" step="any" value="10" inputmode="decimal">
+                </div>
+                <div class="field">
+                    <label for="tax-rate">Aliquota fiscale</label>
+                    <select id="tax-rate">
+                        <option value="0.26">26% — aliquota ordinaria</option>
+                        <option value="0.125">12,5% — aliquota agevolata</option>
+                    </select>
+                </div>
+            </div>
+
+            <section class="result" aria-live="polite" aria-atomic="true">
+                <h2 id="result-heading"></h2>
+                <p class="result-summary" id="result-summary"></p>
+                <div class="figures">
+                    <div class="figure">
+                        <span class="figure-label">Rendimento lordo</span>
+                        <span class="figure-value" id="gross-return"></span>
+                    </div>
+                    <div class="figure">
+                        <span class="figure-label">Imposte sul guadagno</span>
+                        <span class="figure-value" id="tax-amount"></span>
+                    </div>
+                    <div class="figure">
+                        <span class="figure-label">Rendimento netto</span>
+                        <span class="figure-value" id="net-return"></span>
+                    </div>
+                    <div class="figure">
+                        <span class="figure-label">Valore finale lordo</span>
+                        <span class="figure-value" id="gross-value"></span>
+                    </div>
+                    <div class="figure">
+                        <span class="figure-label">Valore finale dopo le imposte</span>
+                        <span class="figure-value" id="net-value"></span>
+                    </div>
+                    <div class="figure">
+                        <span class="figure-label">Aliquota applicata</span>
+                        <span class="figure-value" id="tax-display"></span>
+                    </div>
+                </div>
+                <p class="formula" id="formula"></p>
+            </section>
+
+            <aside class="concept">
+                <p><strong>Il punto:</strong> con un’aliquota del 26%, un +10% lordo lascia un +7,40% netto.
+                    Per ottenere +10% netto serve invece un rendimento lordo di circa +13,51%.</p>
+            </aside>
+
+            <aside class="disclaimer-note">
+                <p><strong>Nota e disclaimer.</strong> Il calcolo è una semplificazione illustrativa: applica l’aliquota
+                    indicata all’intera plusvalenza positiva realizzata. Non considera costi, compensazione di
+                    minusvalenze, regimi fiscali specifici, composizione degli strumenti o variazioni normative.
+                    Le aliquote sono selezionabili come riferimento, non determinano il trattamento fiscale del tuo
+                    investimento. Verifica il caso concreto con un professionista.</p>
+            </aside>
+        </section>
+
+        <footer id="disclaimer-container"></footer>
+    </main>
+
+    <script>
+        const calculation = document.getElementById("calculation");
+        const capitalInput = document.getElementById("capital");
+        const returnInput = document.getElementById("return-rate");
+        const taxInput = document.getElementById("tax-rate");
+        const returnLabel = document.getElementById("return-label");
+
+        const formatPercent = value => `${value.toLocaleString("it-IT", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        })}%`;
+        const formatEuro = value => value.toLocaleString("it-IT", {
+            style: "currency",
+            currency: "EUR"
+        });
+
+        function updateCalculation() {
+            const capital = Number(capitalInput.value);
+            const enteredRate = Number(returnInput.value);
+            const taxRate = Number(taxInput.value);
+            const isNetToGross = calculation.value === "gross";
+
+            returnLabel.textContent = isNetToGross
+                ? "Rendimento netto desiderato (%)"
+                : "Rendimento lordo (%)";
+
+            if (!Number.isFinite(capital) || capital <= 0 ||
+                !Number.isFinite(enteredRate) || enteredRate < 0 ||
+                !Number.isFinite(taxRate) || taxRate < 0 || taxRate >= 1) {
+                document.getElementById("result-heading").textContent = "Controlla i valori inseriti";
+                document.getElementById("result-summary").textContent =
+                    "Inserisci un capitale positivo e un rendimento valido.";
+                ["gross-return", "tax-amount", "net-return", "gross-value", "net-value", "tax-display", "formula"]
+                    .forEach(id => {
+                        document.getElementById(id).textContent = "—";
+                    });
+                return;
+            }
+
+            const netRate = isNetToGross
+                ? enteredRate / 100
+                : (enteredRate / 100) * (1 - taxRate);
+            const grossRate = isNetToGross
+                ? netRate / (1 - taxRate)
+                : enteredRate / 100;
+            const grossGain = capital * grossRate;
+            const taxes = grossGain * taxRate;
+            const netGain = grossGain - taxes;
+            const grossValue = capital + grossGain;
+            const netValue = capital + netGain;
+            const taxPercent = taxRate * 100;
+
+            document.getElementById("result-heading").textContent = isNetToGross
+                ? `Per ottenere +${formatPercent(netRate * 100)} netto, serve +${formatPercent(grossRate * 100)} lordo`
+                : `Un +${formatPercent(grossRate * 100)} lordo diventa +${formatPercent(netRate * 100)} netto`;
+            document.getElementById("result-summary").textContent =
+                `Su ${formatEuro(capital)}, le imposte stimate sul guadagno sono ${formatEuro(taxes)}.`;
+            document.getElementById("gross-return").textContent = formatPercent(grossRate * 100);
+            document.getElementById("tax-amount").textContent = formatEuro(taxes);
+            document.getElementById("net-return").textContent = formatPercent(netRate * 100);
+            document.getElementById("gross-value").textContent = formatEuro(grossValue);
+            document.getElementById("net-value").textContent = formatEuro(netValue);
+            document.getElementById("tax-display").textContent = formatPercent(taxPercent);
+            document.getElementById("formula").textContent = isNetToGross
+                ? `Formula: rendimento lordo = rendimento netto ÷ (1 − aliquota) = ${formatPercent(netRate * 100)} ÷ (1 − ${formatPercent(taxPercent)}) = ${formatPercent(grossRate * 100)}.`
+                : `Formula: rendimento netto = rendimento lordo × (1 − aliquota) = ${formatPercent(grossRate * 100)} × (1 − ${formatPercent(taxPercent)}) = ${formatPercent(netRate * 100)}.`;
+        }
+
+        [calculation, capitalInput, returnInput, taxInput].forEach(input => {
+            input.addEventListener("input", updateCalculation);
+            input.addEventListener("change", updateCalculation);
+        });
+
+        updateCalculation();
+
+        fetch("html/disclaimer.html")
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`Caricamento disclaimer non riuscito: ${response.status}`);
+                }
+                return response.text();
+            })
+            .then(html => {
+                document.getElementById("disclaimer-container").innerHTML = html;
+            })
+            .catch(error => {
+                const message = document.createElement("p");
+                message.className = "load-error";
+                message.textContent = `${error.message}. Consulta le note riportate sopra.`;
+                document.getElementById("disclaimer-container").replaceChildren(message);
+            });
+    </script>
+</body>
+
+</html>
