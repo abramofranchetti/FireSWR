@@ -523,6 +523,29 @@ function effectiveTaxPercent(whitelistPercent) {
         ((100 - whitelistPercent) / 100) * 26;
 }
 
+function getApplicableTaxRecord(records, referenceDate = new Date()) {
+    const today = [
+        String(referenceDate.getFullYear()).padStart(4, "0"),
+        String(referenceDate.getMonth() + 1).padStart(2, "0"),
+        String(referenceDate.getDate()).padStart(2, "0")
+    ].join("-");
+    let applicableRecord = null;
+
+    for (const record of records) {
+        if (record.date > today) {
+            break;
+        }
+
+        applicableRecord = record;
+    }
+
+    if (!applicableRecord) {
+        throw new Error("Nessuna riga White List con decorrenza pari o precedente a oggi.");
+    }
+
+    return applicableRecord;
+}
+
 function renderTaxChart() {
     const svg = document.getElementById("taxChart");
     const chartWidth = 760;
@@ -634,11 +657,11 @@ async function loadTaxHistory() {
         }
 
         taxHistory = parseTaxHistory(await response.text());
-        const latestRecord = taxHistory[taxHistory.length - 1];
-        taxRatePercent = effectiveTaxPercent(latestRecord.whitelistPercent);
+        const applicableRecord = getApplicableTaxRecord(taxHistory);
+        taxRatePercent = effectiveTaxPercent(applicableRecord.whitelistPercent);
         document.getElementById("taxInput").value = taxRatePercent.toFixed(2);
-        status.textContent = "Ultimo semestre (" + formatDate(latestRecord.date) +
-            "): White List " + formatPercent(latestRecord.whitelistPercent, 2) +
+        status.textContent = "Semestre applicabile (" + formatDate(applicableRecord.date) +
+            "): White List " + formatPercent(applicableRecord.whitelistPercent, 2) +
             "; aliquota effettiva " + formatPercent(taxRatePercent, 2) + ".";
         status.classList.remove("error");
         renderTaxChart();
